@@ -1,3 +1,4 @@
+
 # Churn Prediction ML
 
 Machine Learning project for predicting customer churn using Python, Scikit-learn, FastAPI, and Docker.
@@ -7,6 +8,8 @@ Machine Learning project for predicting customer churn using Python, Scikit-lear
 This project implements a Machine Learning solution to estimate the probability of customer churn in a telecommunications company.
 
 The solution covers exploratory data analysis, preprocessing, model training, evaluation, model persistence, and predictions through a REST API.
+
+The API can be executed locally using Poetry or inside a Docker container.
 
 ## Tech Stack
 
@@ -18,8 +21,7 @@ The solution covers exploratory data analysis, preprocessing, model training, ev
 - Ruff
 - Poetry
 - Joblib
-
-Docker integration is planned for a future development stage.
+- Docker and Docker Compose
 
 ## Dataset
 
@@ -68,7 +70,7 @@ Dependency injection is used to improve modularity and testability.
 
 ## Installation
 
-Requirements:
+Requirements for local development:
 
 - Python 3.14
 - Poetry
@@ -96,7 +98,9 @@ export CHURN_MODEL_PATH=/path/to/model.joblib
 
 The trained model artifact is excluded from Git version control.
 
-## Running the API
+A compatible trained model must be available before executing predictions.
+
+## Running the API Locally
 
 Start the development server:
 
@@ -109,6 +113,108 @@ Access the interactive documentation:
 ```text
 http://127.0.0.1:8000/docs
 ```
+
+## Running with Docker
+
+The project supports containerized execution using Docker Compose.
+
+### Requirements
+
+- Docker
+- Docker Compose
+- Trained model artifact
+
+The model must be available locally at:
+
+```text
+models/churn_logistic_regression.joblib
+```
+
+The model is not included in the Docker image or Git repository.
+
+### Build the Docker Image
+
+From the project root, run:
+
+```bash
+docker compose build
+```
+
+The Dockerfile uses Python 3.14 and installs only the dependencies required to run the application.
+
+### Start the Application
+
+```bash
+docker compose up -d
+```
+
+The API will be available at:
+
+```text
+http://localhost:8000
+```
+
+Interactive API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### Check Container Status
+
+```bash
+docker compose ps
+```
+
+### View Application Logs
+
+```bash
+docker compose logs --tail=50 churn-api
+```
+
+To follow logs continuously:
+
+```bash
+docker compose logs -f churn-api
+```
+
+### Model Volume
+
+Docker Compose mounts the local model directory into the container:
+
+```text
+./models:/app/models:ro
+```
+
+The `:ro` option makes the volume read-only.
+
+Inside the container, the model is loaded from:
+
+```text
+/app/models/churn_logistic_regression.joblib
+```
+
+The model path is configured through the `CHURN_MODEL_PATH` environment variable.
+
+### Stop the Application
+
+```bash
+docker compose down
+```
+
+This command stops and removes the application container and Compose network.
+
+The local trained model remains available in the `models/` directory.
+
+### Rebuild After Code Changes
+
+After modifying the application source code, rebuild and restart the container:
+
+```bash
+docker compose up -d --build
+```
+
+## API Endpoints
 
 ### Health Check
 
@@ -187,7 +293,11 @@ poetry run ruff check .
 poetry run ruff format --check .
 ```
 
-The current implementation has **116 passing tests**, including unit tests, API tests, error handling tests, and integration tests using the trained model.
+The implementation has **116 passing tests** in its last validated test run, including unit tests, API tests, error handling tests, and integration tests using the trained model.
+
+Tests and development tools are installed through Poetry in the local development environment.
+
+The Docker image contains only the application's runtime dependencies.
 
 ## Project Status
 
@@ -202,10 +312,12 @@ Completed:
 - FastAPI prediction endpoint
 - Input validation and error handling
 - Automated testing
+- Docker containerization
+- Docker Compose configuration
+- Containerized API and model inference validation
 
 Planned improvements:
 
-- Docker containerization
 - Deployment
 - Additional operational improvements
 
